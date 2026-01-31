@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Growtopia Recycle Calculator</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #020617;
+      color: #e5e7eb;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 16px;
+      padding: 24px;
+      width: 360px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.6);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      font-size: 13px;
+      color: #9ca3af;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      background: #0f172a;
+      color: #e5e7eb;
+      font-size: 14px;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      box-shadow: 0 0 0 2px #22c55e;
+    }
+
+    .inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inline img {
+      width: 22px;
+      height: 22px;
+      image-rendering: pixelated;
+    }
+
+    .result {
+      margin-top: 18px;
+      background: #020617;
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid #1e293b;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .value {
+      color: #22c55e;
+      font-weight: bold;
+    }
+    .dropdown {
+  position: relative;
+}
+
+.dropdown-selected {
+  background: #0f172a;
+  padding: 10px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.dropdown-selected img {
+  width: 22px;
+}
+
+.dropdown-options {
+  display: none;
+  position: absolute;
+  width: 100%;
+  background: #020617;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  margin-top: 6px;
+  z-index: 10;
+}
+
+.option {
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.option img {
+  width: 22px;
+}
+
+.option:hover {
+  background: #1e293b;
+}
+
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Growtopia Recycle</h2>
+
+  <!-- PILIH LOCK -->
+  <div class="dropdown">
+  <div class="dropdown-selected" id="selected">
+    <img src="wl.webp">
+    <span>WL</span>
+  </div>
+
+  <div class="dropdown-options" id="options">
+    <div class="option" data-value="wl">
+      <img src="wl.webp"> WL
+    </div>
+    <div class="option" data-value="dl">
+      <img src="dl.webp"> DL
+    </div>
+    <div class="option" data-value="bgl">
+      <img src="bgl.webp"> BGL
+    </div>
+  </div>
+</div>
+
+
+  <!-- JUMLAH -->
+  <div class="field">
+    <label>Jumlah</label>
+    <input type="number" id="jumlah" value="1" min="0">
+  </div>
+
+  <!-- GEMS PER WL -->
+  <div class="field">
+    <label class="inline">
+      <img src="gems.webp">
+      per
+      <img src="wl.webp">
+    </label>
+    <input type="number" id="gemsPerWL" value="200" min="0">
+  </div>
+
+  <!-- HASIL -->
+  <div class="result">
+    <div class="row">
+      <div class="row-left">
+        <span>Total WL</span>
+        <img src="wl.webp" width="22">
+      </div>
+      <span class="value" id="totalWL">0</span>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <span>Total Gems</span>
+        <img src="gems.webp" width="22">
+      </div>
+      <span class="value" id="totalGems">0</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  let jenis = "wl";
+
+  const jumlah = document.getElementById("jumlah");
+  const gemsPerWL = document.getElementById("gemsPerWL");
+  const totalWLText = document.getElementById("totalWL");
+  const totalGemsText = document.getElementById("totalGems");
+
+  const selected = document.getElementById("selected");
+  const options = document.getElementById("options");
+
+  function hitung() {
+    const n = Number(jumlah.value);
+    const g = Number(gemsPerWL.value);
+
+    let totalWL = 0;
+
+    if (jenis === "wl") totalWL = n;
+    if (jenis === "dl") totalWL = n * 100;
+    if (jenis === "bgl") totalWL = n * 10000;
+
+    totalWLText.textContent = totalWL.toLocaleString();
+    totalGemsText.textContent = (totalWL * g).toLocaleString();
+  }
+
+  // buka tutup dropdown
+  selected.onclick = () => {
+    options.style.display =
+      options.style.display === "block" ? "none" : "block";
+  };
+
+  // klik opsi
+  document.querySelectorAll(".option").forEach(opt => {
+    opt.onclick = () => {
+      jenis = opt.dataset.value;
+      selected.innerHTML = opt.innerHTML;
+      options.style.display = "none";
+      hitung();
+    };
+  });
+
+  jumlah.addEventListener("input", hitung);
+  gemsPerWL.addEventListener("input", hitung);
+
+  hitung();
+</script>
+
+
+</body>
+</html>
